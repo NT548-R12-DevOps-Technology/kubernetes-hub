@@ -7,13 +7,13 @@ spec:
   project: default
 
   source:
-    repoURL: https://github.com/NT114-Q21-Specialized-Project/kubernetes-hub.git
+    repoURL: https://github.com/NT548-R12-DevOps-Technology/kubernetes-hub.git
     targetRevision: main
     path: overlays/dev
 
   destination:
     server: https://kubernetes.default.svc
-    namespace: mini-ecommerce
+    namespace: dev
 
   syncPolicy:
     automated:

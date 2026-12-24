@@ -3,8 +3,7 @@ kind: Kustomization
 namespace: prod
 
 resources:
-  # Chạy ENV_NAME=prod NAMESPACE=prod ./scripts/secrets/generate-sealed-secrets.sh rồi bỏ comment dòng dưới:
-  # - secrets
+  - secrets
   - ../../base/api-gateway
   - ../../base/frontend
   - ../../base/user-service

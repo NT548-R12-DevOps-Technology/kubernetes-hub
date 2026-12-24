@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: stag
 
 resources:
+  - secrets
   - ../../base/api-gateway
   - ../../base/frontend
   - ../../base/user-service

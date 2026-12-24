@@ -12,6 +12,7 @@ resources:
   - ../../base/payment-service
   - ../../base/databases
   - pdb.yaml
+  - hpa.yaml
 
 patches:
   - path: replicas.yaml

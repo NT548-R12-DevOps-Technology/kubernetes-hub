@@ -9,8 +9,8 @@ spec:
         - name: api-gateway
           resources:
             requests:
-              cpu: 50m
-              memory: 384Mi
+              cpu: 200m
+              memory: 256Mi
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -23,7 +23,7 @@ spec:
         - name: user-service
           resources:
             requests:
-              cpu: 25m
+              cpu: 50m
               memory: 64Mi
 ---
 apiVersion: apps/v1
@@ -37,8 +37,8 @@ spec:
         - name: product-service
           resources:
             requests:
-              cpu: 50m
-              memory: 384Mi
+              cpu: 200m
+              memory: 256Mi
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -51,8 +51,8 @@ spec:
         - name: order-service
           resources:
             requests:
-              cpu: 50m
-              memory: 512Mi
+              cpu: 200m
+              memory: 256Mi
 ---
 apiVersion: apps/v1
 kind: Deployment

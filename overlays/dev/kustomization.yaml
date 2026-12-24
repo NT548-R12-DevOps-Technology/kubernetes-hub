@@ -37,16 +37,16 @@ patchesStrategicMerge:
 # =========================
 images:
   - name: tienphatng237/mini-ecommerce-api-gateway
-    newTag: "168f9c7"
+    newTag: "1060b5a"
   - name: tienphatng237/mini-ecommerce-frontend
-    newTag: "168f9c7"
+    newTag: "1060b5a"
   - name: tienphatng237/mini-ecommerce-user-service
-    newTag: "168f9c7"
+    newTag: "1060b5a"
   - name: tienphatng237/mini-ecommerce-product-service
-    newTag: "168f9c7"
+    newTag: "1060b5a"
   - name: tienphatng237/mini-ecommerce-order-service
-    newTag: "168f9c7"
+    newTag: "1060b5a"
   - name: tienphatng237/mini-ecommerce-inventory-service
-    newTag: "168f9c7"
+    newTag: "1060b5a"
   - name: tienphatng237/mini-ecommerce-payment-service
-    newTag: "168f9c7"
+    newTag: "1060b5a"

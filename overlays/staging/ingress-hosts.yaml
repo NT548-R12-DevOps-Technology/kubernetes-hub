@@ -5,8 +5,7 @@ metadata:
 spec:
   ingressClassName: nginx
   rules:
-    - host: stag.mini-ecommerce.tienphatng237.com
-      http:
+    - http:
         paths:
           - path: /api
             pathType: Prefix
@@ -23,8 +22,7 @@ metadata:
 spec:
   ingressClassName: nginx
   rules:
-    - host: stag.mini-ecommerce.tienphatng237.com
-      http:
+    - http:
         paths:
           - path: /
             pathType: Prefix

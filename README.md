@@ -1,6 +1,6 @@
 # Kubernetes Hub
 
-This repository contains Kubernetes manifests and GitOps configuration for the [Mini E-commerce system](https://github.com/NT114-Q21-Specialized-Project/mini-ecommerce-microservices).
+This repository contains Kubernetes manifests and GitOps configuration for the [Mini E-commerce system](https://github.com/NT548-R12-DevOps-Technology/mini-ecommerce-microservices).
 
 ## Table of Contents
 
@@ -74,35 +74,59 @@ Use the generated values for:
 - `JWT_SECRET`
 - `INTERNAL_SERVICE_TOKEN`
 
-### 2.3 Apply Staging Overlay
+### 2.3 Deploy `dev` Cluster (Argo CD + SealedSecrets)
 
-Run from the repo root:
+#### Option A: Automated bootstrap & GitOps deploy (Recommended)
+
+Run from the repo root (installs Sealed Secrets, Argo CD, Metrics Server, seals `dev` secrets, and applies `argocd/applications/mini-ecommerce-dev.yaml`):
 
 ```bash
-kubectl apply -k overlays/staging
+SEAL_SECRETS=true ./scripts/platform/deploy-dev.sh
+# If the repository is private:
+# GITOPS_TOKEN=<TOKEN> SEAL_SECRETS=true ./scripts/platform/deploy-dev.sh
 ```
 
-Note:
+Then commit and push the sealed secrets in `overlays/dev/secrets/` to `main` so Argo CD syncs automatically.
 
-- The `staging` overlay now reads static secrets from `base/`
+*(For `staging` and `prod` clusters, run `./scripts/platform/deploy-staging.sh` and `./scripts/platform/deploy-prod.sh` respectively.)*
+
+#### Option B: Direct `kubectl apply -k` to `dev`
+
+```bash
+kubectl create namespace dev --dry-run=client -o yaml | kubectl apply -f -
+ENV_NAME=dev NAMESPACE=dev ./scripts/secrets/generate-sealed-secrets.sh
+kubectl apply -k overlays/dev
+```
 
 ### 2.4 Verify Deployment
 
 ```bash
-kubectl get pods,svc,ingress -n mini-ecommerce
+kubectl get applications -n argocd
+kubectl get pods,svc,ingress -n dev
 ```
 
-Quick smoke check through ingress:
+Get the Argo CD `admin` password and open the UI via NodePort (`30441` for `dev`, `30442` for `staging`, `30443` for `prod`):
 
 ```bash
+kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d; echo
+# Open in browser (over VPN): https://<NODE_IP>:30441
+```
+
+Quick smoke check through ingress / ALB:
+
+```bash
+# Via LoadBalancer IP (if external IP is assigned):
 LB_IP=$(kubectl -n ingress-nginx get svc ingress-nginx-controller -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
-curl --resolve mini-ecommerce.tienphatng237.com:80:$LB_IP http://mini-ecommerce.tienphatng237.com/api/users/health
+curl --resolve dev.mini-ecommerce.tienphatng237.com:80:$LB_IP http://dev.mini-ecommerce.tienphatng237.com/api/users/health
+
+# Or via AWS ALB DNS:
+curl -I -H "Host: dev.mini-ecommerce.tienphatng237.com" http://<ALB_DNS>/api/users/health
 ```
 
 ### 2.5 Re-Apply After Changes
 
-Whenever you update images, replicas, resources, or static secrets, apply the overlay again:
+When using Argo CD, pushing changes on `main` syncs automatically. If applying manually:
 
 ```bash
-kubectl apply -k overlays/staging
+kubectl apply -k overlays/dev
 ```

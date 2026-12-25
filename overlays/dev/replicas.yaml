@@ -50,7 +50,7 @@ kind: Deployment
 metadata:
   name: payment-service
 spec:
-  replicas: 0
+  replicas: 1
 ---
 
 apiVersion: apps/v1
@@ -72,4 +72,4 @@ kind: StatefulSet
 metadata:
   name: payment-db
 spec:
-  replicas: 0
+  replicas: 1

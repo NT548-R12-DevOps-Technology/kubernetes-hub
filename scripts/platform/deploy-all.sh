@@ -2,9 +2,34 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ENV_NAME="${ENV_NAME:-staging}"
 GITOPS_REPO_URL="${GITOPS_REPO_URL:-https://github.com/NT548-R12-DevOps-Technology/kubernetes-hub.git}"
 
-echo "=== [1/6] Kiểm tra kết nối cụm k0s ==="
+case "$ENV_NAME" in
+  dev)
+    TARGET_NS="dev"
+    ARGOCD_NODEPORT=30441
+    APP_FILE="$ROOT_DIR/argocd/applications/mini-ecommerce-dev.yaml"
+    ;;
+  stag|staging)
+    ENV_NAME="staging"
+    TARGET_NS="stag"
+    ARGOCD_NODEPORT=30442
+    APP_FILE="$ROOT_DIR/argocd/applications/mini-ecommerce-staging.yaml"
+    ;;
+  prod|production)
+    ENV_NAME="prod"
+    TARGET_NS="prod"
+    ARGOCD_NODEPORT=30443
+    APP_FILE="$ROOT_DIR/argocd/applications/mini-ecommerce-prod.yaml"
+    ;;
+  *)
+    echo "[ERROR] ENV_NAME không hợp lệ: $ENV_NAME (chọn: dev | staging | prod)"
+    exit 1
+    ;;
+esac
+
+echo "=== [1/6] Kiểm tra kết nối cụm k0s (ENV=$ENV_NAME, NS=$TARGET_NS) ==="
 kubectl cluster-info >/dev/null
 kubectl get nodes
 
@@ -26,12 +51,10 @@ while read -r node_name node_ip; do
 
   if [ -n "$zone" ]; then
     kubectl label node "$node_name" "topology.kubernetes.io/zone=${zone}" --overwrite
-  else
-    echo " - [WARN] Không xác định được AZ cho $node_name ($node_ip), bỏ qua."
   fi
 done < <(kubectl get nodes -o jsonpath='{range .items[*]}{.metadata.name}{" "}{.status.addresses[?(@.type=="InternalIP")].address}{"\n"}{end}')
 
-echo "=== [3/6] Cài đặt Sealed Secrets, Argo CD & Metrics Server (nếu thiếu) ==="
+echo "=== [3/6] Cài đặt Sealed Secrets, Argo CD & Metrics Server ==="
 if ! kubectl -n kube-system get deploy sealed-secrets-controller >/dev/null 2>&1; then
   kubectl apply -f https://github.com/bitnami-labs/sealed-secrets/releases/latest/download/controller.yaml
   kubectl -n kube-system rollout status deploy/sealed-secrets-controller --timeout=180s
@@ -44,6 +67,17 @@ if ! kubectl -n argocd get deploy argocd-server >/dev/null 2>&1; then
 else
   echo " - argocd đã sẵn sàng."
 fi
+
+# Mở NodePort riêng cho Argo CD theo từng cụm (dev: 30441, staging: 30442, prod: 30443)
+kubectl -n argocd patch svc argocd-server -p "{\"spec\": {\"type\": \"NodePort\", \"ports\": [{\"name\": \"https\", \"port\": 443, \"protocol\": \"TCP\", \"targetPort\": 8080, \"nodePort\": ${ARGOCD_NODEPORT}}]}}" >/dev/null
+
+# Custom health check cho Ingress trên k0s (không có EXTERNAL-IP từ CCM) để Argo CD hiện Healthy
+kubectl -n argocd patch configmap argocd-cm --type merge -p '{
+  "data": {
+    "resource.customizations.health.networking.k8s.io_Ingress": "hs = {}\nhs.status = \"Healthy\"\nhs.message = \"Ingress is configured (external ALB)\"\nreturn hs\n"
+  }
+}' >/dev/null
+kubectl -n argocd rollout restart statefulset/argocd-application-controller >/dev/null || true
 
 if ! kubectl -n kube-system get deploy metrics-server >/dev/null 2>&1; then
   kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
@@ -74,25 +108,20 @@ else
   echo " - Không có biến GITOPS_TOKEN (bỏ qua nếu repo là Public hoặc đã connect trên UI)."
 fi
 
-echo "=== [5/6] Đảm bảo 3 namespace dev, stag, prod và mã hóa SealedSecrets ==="
-for ns in dev stag prod; do
-  kubectl create namespace "$ns" --dry-run=client -o yaml | kubectl apply -f -
-done
+echo "=== [5/6] Đảm bảo namespace $TARGET_NS và mã hóa SealedSecrets (nếu SEAL_SECRETS=true) ==="
+kubectl create namespace "$TARGET_NS" --dry-run=client -o yaml | kubectl apply -f -
 
 if [ "${SEAL_SECRETS:-false}" = "true" ]; then
-  ENV_NAME=dev NAMESPACE=dev "$ROOT_DIR/scripts/secrets/generate-sealed-secrets.sh"
-  ENV_NAME=staging NAMESPACE=stag "$ROOT_DIR/scripts/secrets/generate-sealed-secrets.sh"
-  ENV_NAME=prod NAMESPACE=prod "$ROOT_DIR/scripts/secrets/generate-sealed-secrets.sh"
-  echo " - Đã tạo SealedSecrets cho dev, staging, prod. Nhớ bật '- secrets' và git push nếu có thay đổi!"
+  ENV_NAME="$ENV_NAME" NAMESPACE="$TARGET_NS" "$ROOT_DIR/scripts/secrets/generate-sealed-secrets.sh"
+  echo " - Đã tạo SealedSecrets cho $ENV_NAME (namespace $TARGET_NS). Nhớ git push trước khi Argo CD sync!"
 fi
 
-echo "=== [6/6] Apply Argo CD Root App (App-of-Apps) ==="
-kubectl apply -f "$ROOT_DIR/argocd/root-app.yaml"
+echo "=== [6/6] Apply Argo CD Application cho $ENV_NAME ==="
+kubectl apply -f "$APP_FILE"
 
+NODE_IP="$(kubectl get nodes -o jsonpath='{.items[0].status.addresses[?(@.type=="InternalIP")].address}' 2>/dev/null || echo '<NODE_IP>')"
 echo ""
-echo "Hoàn tất! Kiểm tra trạng thái bằng:"
+echo "Hoàn tất cho cụm $ENV_NAME! Kiểm tra trạng thái:"
 echo "  kubectl get applications -n argocd"
-echo "  kubectl get pods -n dev"
-echo "  kubectl get pods -n stag"
-echo "  kubectl get pods -n prod -o wide"
-echo "  kubectl get hpa -n stag"
+echo "  kubectl get pods -n $TARGET_NS -o wide"
+echo "  Argo CD UI (qua VPN): https://${NODE_IP}:${ARGOCD_NODEPORT}"

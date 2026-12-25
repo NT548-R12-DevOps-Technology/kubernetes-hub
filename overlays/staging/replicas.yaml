@@ -3,35 +3,35 @@ kind: Deployment
 metadata:
   name: api-gateway
 spec:
-  replicas: 1
+  replicas: 3
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: frontend
 spec:
-  replicas: 1
+  replicas: 3
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: user-service
 spec:
-  replicas: 1
+  replicas: 3
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: product-service
 spec:
-  replicas: 1
+  replicas: 3
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: order-service
 spec:
-  replicas: 1
+  replicas: 3
 ---
 apiVersion: apps/v1
 kind: Deployment

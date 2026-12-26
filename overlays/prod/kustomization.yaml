@@ -17,6 +17,7 @@ patches:
   - path: resources.yaml
   - path: tsc.yaml
   - path: ingress-hosts.yaml
+  - path: zero-downtime.yaml
 patchesStrategicMerge:
   - anti-affinity.yaml
 images:

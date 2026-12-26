@@ -43,9 +43,9 @@ while read -r node_name node_ip; do
   fi
 
   case "$node_ip" in
-    10.0.11.*) zone="ap-southeast-1a" ;;
-    10.0.12.*) zone="ap-southeast-1b" ;;
-    10.0.13.*) zone="ap-southeast-1c" ;;
+    10.*.11.*) zone="ap-southeast-1a" ;;
+    10.*.12.*) zone="ap-southeast-1b" ;;
+    10.*.13.*) zone="ap-southeast-1c" ;;
     *) zone="" ;;
   esac
 

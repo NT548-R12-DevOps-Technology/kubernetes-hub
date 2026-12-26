@@ -27,9 +27,9 @@ images:
   - name: tienphatng237/mini-ecommerce-frontend
     newTag: "82c1470"
   - name: tienphatng237/mini-ecommerce-user-service
-    newTag: "82c1470"
+    newTag: "9d298ec"
   - name: tienphatng237/mini-ecommerce-product-service
-    newTag: "82c1470"
+    newTag: "9d298ec"
   - name: tienphatng237/mini-ecommerce-order-service
     newTag: "82c1470"
   - name: tienphatng237/mini-ecommerce-inventory-service

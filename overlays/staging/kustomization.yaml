@@ -22,16 +22,16 @@ patchesStrategicMerge:
   - anti-affinity.yaml
 images:
   - name: tienphatng237/mini-ecommerce-api-gateway
-    newTag: "9b840cf"
+    newTag: "7b03f9a"
   - name: tienphatng237/mini-ecommerce-frontend
-    newTag: "9b840cf"
+    newTag: "7b03f9a"
   - name: tienphatng237/mini-ecommerce-user-service
-    newTag: "9b840cf"
+    newTag: "7b03f9a"
   - name: tienphatng237/mini-ecommerce-product-service
-    newTag: "9b840cf"
+    newTag: "7b03f9a"
   - name: tienphatng237/mini-ecommerce-order-service
-    newTag: "9b840cf"
+    newTag: "7b03f9a"
   - name: tienphatng237/mini-ecommerce-inventory-service
     newTag: "latest"
   - name: tienphatng237/mini-ecommerce-payment-service
-    newTag: "9b840cf"
+    newTag: "7b03f9a"

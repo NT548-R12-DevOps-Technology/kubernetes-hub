@@ -130,3 +130,26 @@ When using Argo CD, pushing changes on `main` syncs automatically. If applying m
 ```bash
 kubectl apply -k overlays/dev
 ```
+
+### 2.6 Backup & Restore Sealed Secrets Key (Rebuild Without Re-Sealing)
+
+Each cluster (`dev`, `staging`, `prod`) uses its own Sealed Secrets RSA keypair in `kube-system`. Back up each cluster's key **locally** (never commit it to Git) so you can rebuild a cluster later without re-generating or re-committing `overlays/<env>/secrets/`:
+
+**Backup key once (per cluster):**
+```bash
+kubectl --kubeconfig ~/.kube/config-dev     -n kube-system get secret -l sealedsecrets.bitnami.com/sealed-secrets-key -o yaml > ~/.kube/sealed-secrets-key-dev.yaml
+kubectl --kubeconfig ~/.kube/config-staging -n kube-system get secret -l sealedsecrets.bitnami.com/sealed-secrets-key -o yaml > ~/.kube/sealed-secrets-key-staging.yaml
+kubectl --kubeconfig ~/.kube/config-prod    -n kube-system get secret -l sealedsecrets.bitnami.com/sealed-secrets-key -o yaml > ~/.kube/sealed-secrets-key-prod.yaml
+```
+
+**Restore key on a freshly rebuilt cluster (example for `staging`):**
+```bash
+export KUBECONFIG=~/.kube/config-staging
+
+# 1. Restore the original cluster key and restart sealed-secrets-controller (after installing it, or run deploy without SEAL_SECRETS=true first)
+./scripts/platform/deploy-staging.sh
+kubectl apply -f ~/.kube/sealed-secrets-key-staging.yaml
+kubectl -n kube-system rollout restart deploy/sealed-secrets-controller
+```
+
+Once the controller restarts with the restored key, Argo CD automatically unseals all existing `SealedSecret` manifests in `overlays/staging/secrets/` with no new Git commits required.

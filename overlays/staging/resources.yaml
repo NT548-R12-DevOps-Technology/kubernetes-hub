@@ -23,7 +23,7 @@ spec:
         - name: user-service
           resources:
             requests:
-              cpu: 50m
+              cpu: 100m
               memory: 64Mi
 ---
 apiVersion: apps/v1
@@ -107,8 +107,11 @@ spec:
         - name: redis
           resources:
             requests:
-              cpu: 25m
-              memory: 64Mi
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
 ---
 apiVersion: apps/v1
 kind: StatefulSet
@@ -121,8 +124,11 @@ spec:
         - name: postgres
           resources:
             requests:
-              cpu: 25m
-              memory: 128Mi
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: 1000m
+              memory: 1Gi
 ---
 apiVersion: apps/v1
 kind: StatefulSet
@@ -135,8 +141,11 @@ spec:
         - name: postgres
           resources:
             requests:
-              cpu: 25m
-              memory: 128Mi
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: 1000m
+              memory: 1Gi
 ---
 apiVersion: apps/v1
 kind: StatefulSet
@@ -149,8 +158,11 @@ spec:
         - name: postgres
           resources:
             requests:
-              cpu: 25m
-              memory: 128Mi
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: 1000m
+              memory: 1Gi
 ---
 apiVersion: apps/v1
 kind: StatefulSet
@@ -177,5 +189,8 @@ spec:
         - name: postgres
           resources:
             requests:
-              cpu: 25m
-              memory: 128Mi
+              cpu: 150m
+              memory: 384Mi
+            limits:
+              cpu: 750m
+              memory: 768Mi

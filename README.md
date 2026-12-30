@@ -105,22 +105,25 @@ kubectl get applications -n argocd
 kubectl get pods,svc,ingress -n dev
 ```
 
-Get the Argo CD `admin` password and open the UI via NodePort (`30441` for `dev`, `30442` for `staging`, `30443` for `prod`):
+Get the Argo CD `admin` password and open the UI via OpenVPN + NodePort:
 
 ```bash
 kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d; echo
-# Open in browser (over VPN): https://<NODE_IP>:30441
 ```
 
-Quick smoke check through ingress / ALB:
+| Environment | Argo CD UI (over OpenVPN) | App Ingress (`ingress-nginx` NodePort `30293`) |
+| :--- | :--- | :--- |
+| `dev` | `https://10.19.101.11:30441` | `http://10.19.101.11:30293` |
+| `staging` | `https://10.19.111.11:30442` | `http://10.19.111.11:30293` |
+| `prod` | `https://10.19.121.11:30443` | `http://10.19.121.11:30293` |
+
+Quick smoke check through `ingress-nginx` NodePort `30293` (over OpenVPN):
 
 ```bash
-# Via LoadBalancer IP (if external IP is assigned):
-LB_IP=$(kubectl -n ingress-nginx get svc ingress-nginx-controller -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
-curl --resolve dev.mini-ecommerce.tienphatng237.com:80:$LB_IP http://dev.mini-ecommerce.tienphatng237.com/api/users/health
-
-# Or via AWS ALB DNS:
-curl -I -H "Host: dev.mini-ecommerce.tienphatng237.com" http://<ALB_DNS>/api/users/health
+# dev / staging / prod
+curl -I http://10.19.101.11:30293/api/users/health
+curl -I http://10.19.111.11:30293/api/users/health
+curl -I http://10.19.121.11:30293/api/users/health
 ```
 
 ### 2.5 Re-Apply After Changes

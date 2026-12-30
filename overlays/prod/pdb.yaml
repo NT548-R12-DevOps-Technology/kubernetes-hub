@@ -3,7 +3,7 @@ kind: PodDisruptionBudget
 metadata:
   name: api-gateway-pdb
 spec:
-  minAvailable: 2
+  minAvailable: 1
   selector:
     matchLabels:
       app: api-gateway
@@ -13,7 +13,7 @@ kind: PodDisruptionBudget
 metadata:
   name: user-service-pdb
 spec:
-  minAvailable: 2
+  minAvailable: 1
   selector:
     matchLabels:
       app: user-service
@@ -23,7 +23,7 @@ kind: PodDisruptionBudget
 metadata:
   name: product-service-pdb
 spec:
-  minAvailable: 2
+  minAvailable: 1
   selector:
     matchLabels:
       app: product-service
@@ -33,7 +33,7 @@ kind: PodDisruptionBudget
 metadata:
   name: order-service-pdb
 spec:
-  minAvailable: 2
+  minAvailable: 1
   selector:
     matchLabels:
       app: order-service
@@ -43,7 +43,7 @@ kind: PodDisruptionBudget
 metadata:
   name: payment-service-pdb
 spec:
-  minAvailable: 2
+  minAvailable: 1
   selector:
     matchLabels:
       app: payment-service
@@ -53,7 +53,7 @@ kind: PodDisruptionBudget
 metadata:
   name: frontend-pdb
 spec:
-  minAvailable: 2
+  minAvailable: 1
   selector:
     matchLabels:
       app: frontend

@@ -37,22 +37,22 @@ patchesStrategicMerge:
 # =========================
 images:
   - name: tienphatng237/mini-ecommerce-api-gateway
-    newTag: "92cec62"
-    newName: 100.56.28.44/mini-ecommerce/api-gateway
+    newTag: "1d2a702"
+    newName: 50.17.236.186/mini-ecommerce/api-gateway
   - name: tienphatng237/mini-ecommerce-frontend
-    newTag: "92cec62"
-    newName: 100.56.28.44/mini-ecommerce/frontend
+    newTag: "1d2a702"
+    newName: 50.17.236.186/mini-ecommerce/frontend
   - name: tienphatng237/mini-ecommerce-user-service
-    newTag: "92cec62"
-    newName: 100.56.28.44/mini-ecommerce/user-service
+    newTag: "1d2a702"
+    newName: 50.17.236.186/mini-ecommerce/user-service
   - name: tienphatng237/mini-ecommerce-product-service
-    newTag: "92cec62"
-    newName: 100.56.28.44/mini-ecommerce/product-service
+    newTag: "1d2a702"
+    newName: 50.17.236.186/mini-ecommerce/product-service
   - name: tienphatng237/mini-ecommerce-order-service
-    newTag: "92cec62"
-    newName: 100.56.28.44/mini-ecommerce/order-service
+    newTag: "1d2a702"
+    newName: 50.17.236.186/mini-ecommerce/order-service
   - name: tienphatng237/mini-ecommerce-inventory-service
     newTag: "2b59e64"
   - name: tienphatng237/mini-ecommerce-payment-service
-    newTag: "92cec62"
-    newName: 100.56.28.44/mini-ecommerce/payment-service
+    newTag: "1d2a702"
+    newName: 50.17.236.186/mini-ecommerce/payment-service

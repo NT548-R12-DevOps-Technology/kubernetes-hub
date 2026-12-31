@@ -3,10 +3,10 @@ kind: Ingress
 metadata:
   name: argocd-server
   namespace: argocd
-  annotations:
-    nginx.ingress.kubernetes.io/backend-protocol: "HTTPS"
+  # Note: Removed nginx backend-protocol HTTPS annotation (unsupported by Cilium Ingress).
+  # Run argocd-server with --insecure (port 80) or configure TLS passthrough / Gateway API if TLS backend is required.
 spec:
-  ingressClassName: nginx
+  ingressClassName: cilium
   rules:
     - host: argocd.tienphatng237.com
       http:

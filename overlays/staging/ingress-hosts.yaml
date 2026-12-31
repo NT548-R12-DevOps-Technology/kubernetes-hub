@@ -3,7 +3,7 @@ kind: Ingress
 metadata:
   name: api-gateway
 spec:
-  ingressClassName: nginx
+  ingressClassName: cilium
   rules:
     - http:
         paths:
@@ -20,7 +20,7 @@ kind: Ingress
 metadata:
   name: frontend
 spec:
-  ingressClassName: nginx
+  ingressClassName: cilium
   rules:
     - http:
         paths:
